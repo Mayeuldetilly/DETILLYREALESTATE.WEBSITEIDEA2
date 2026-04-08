@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Neighborhood Quiz — De Tilly Feature 03</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--black:#080808;--gold:#c8a96e;--orange:#e8622a;--cream:#f4f1eb;--serif:'Cormorant Garamond',serif;--sans:'DM Sans',sans-serif}
+body{font-family:var(--sans);background:var(--black);color:#fff;min-height:100vh}
+.topbar{background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.07);padding:.8rem 2rem;display:flex;align-items:center;gap:1rem}
+.back{color:rgba(255,255,255,.4);font-size:12px;text-decoration:none;transition:color .2s}.back:hover{color:var(--orange)}
+.topbar-title{color:rgba(255,255,255,.6);font-size:12px;margin-left:auto}
+.topbar-num{font-size:10px;color:rgba(255,255,255,.2);letter-spacing:.1em}
+/* HERO */
+.quiz-hero{text-align:center;padding:4rem 2rem 3rem}
+.feat-tag{font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:1rem;display:flex;align-items:center;justify-content:center;gap:8px}
+.feat-tag::before,.feat-tag::after{content:'';width:20px;height:1px;background:var(--orange)}
+h1{font-family:var(--serif);font-size:clamp(2rem,4vw,3.5rem);font-weight:300;line-height:1.08;margin-bottom:.8rem}
+h1 em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:14px;color:rgba(255,255,255,.4);max-width:440px;margin:0 auto 2rem}
+/* PROGRESS */
+.progress-wrap{max-width:560px;margin:0 auto 1.5rem;padding:0 2rem}
+.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.progress-label{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:.06em}
+.progress-step{font-size:11px;color:rgba(255,255,255,.35)}
+.progress-bar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--gold));border-radius:2px;transition:width .4s ease}
+/* QUIZ CONTAINER */
+.quiz-wrap{max-width:560px;margin:0 auto;padding:0 2rem 4rem}
+.q-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:2.5rem;transition:all .3s;display:none}
+.q-card.active{display:block}
+.q-num{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:.8rem}
+.q-text{font-family:var(--serif);font-size:1.6rem;font-weight:300;line-height:1.25;margin-bottom:.5rem}
+.q-hint{font-size:12.5px;color:rgba(255,255,255,.35);margin-bottom:1.8rem}
+.options{display:flex;flex-direction:column;gap:.7rem}
+.opt{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;border:1px solid rgba(255,255,255,.1);border-radius:9px;cursor:pointer;transition:all .25s;background:rgba(255,255,255,.02)}
+.opt:hover{border-color:rgba(232,98,42,.5);background:rgba(232,98,42,.06)}
+.opt.selected{border-color:var(--orange);background:rgba(232,98,42,.1)}
+.opt-icon{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;transition:background .25s}
+.opt.selected .opt-icon{background:rgba(232,98,42,.2)}
+.opt-text{flex:1}
+.opt-label{font-size:13.5px;font-weight:500;color:#fff;margin-bottom:1px}
+.opt-sub{font-size:11.5px;color:rgba(255,255,255,.35)}
+.opt-check{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;transition:all .25s;font-size:10px;color:transparent;flex-shrink:0}
+.opt.selected .opt-check{background:var(--orange);border-color:var(--orange);color:#fff}
+/* NAVIGATION */
+.q-nav{display:flex;gap:.8rem;margin-top:2rem}
+.q-btn{flex:1;padding:12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all .25s;border:1.5px solid}
+.q-btn-back{background:transparent;color:rgba(255,255,255,.5);border-color:rgba(255,255,255,.15)}
+.q-btn-back:hover{background:rgba(255,255,255,.06)}
+.q-btn-next{background:var(--orange);color:#fff;border-color:var(--orange)}
+.q-btn-next:hover{background:#f08050}
+.q-btn-next:disabled{background:rgba(255,255,255,.08);border-color:transparent;color:rgba(255,255,255,.25);cursor:not-allowed}
+/* RESULTS */
+#results{display:none;max-width:700px;margin:0 auto;padding:0 2rem 4rem}
+.result-header{text-align:center;margin-bottom:2.5rem}
+.result-header h2{font-family:var(--serif);font-size:2.2rem;font-weight:300;margin-bottom:.5rem}
+.result-header p{font-size:13.5px;color:rgba(255,255,255,.4)}
+.result-cards{display:flex;flex-direction:column;gap:1.2rem}
+.result-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;transition:all .3s}
+.result-card.top{border-color:rgba(232,98,42,.35)}
+.result-card:hover{transform:translateY(-2px)}
+.rc-header{padding:1.4rem 1.5rem;display:flex;align-items:center;gap:1rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.rc-rank{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1.1rem;font-weight:400;flex-shrink:0}
+.rank-1{background:var(--orange);color:#fff}
+.rank-2{background:rgba(200,169,110,.3);color:var(--gold)}
+.rank-3{background:rgba(255,255,255,.1);color:rgba(255,255,255,.6)}
+.rc-info{flex:1}
+.rc-name{font-family:var(--serif);font-size:1.3rem;font-weight:400}
+.rc-match{font-size:11.5px;color:rgba(255,255,255,.4)}
+.rc-score-bar{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;max-width:140px}
+.rc-score-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--orange),var(--gold))}
+.rc-score-num{font-size:13px;font-weight:500;min-width:40px;text-align:right}
+.rc-body{padding:1.2rem 1.5rem;display:flex;flex-wrap:wrap;gap:1rem}
+.rc-reason{flex:1;min-width:180px}
+.rc-reason-title{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:.4rem}
+.rc-reason-text{font-size:12.5px;color:rgba(255,255,255,.6);line-height:1.6}
+.rc-watch{font-size:11.5px;color:rgba(232,98,42,.7);font-style:italic}
+.result-cta{background:rgba(232,98,42,.08);border:1px solid rgba(232,98,42,.2);border-radius:10px;padding:1.5rem;text-align:center;margin-top:2rem}
+.result-cta h3{font-family:var(--serif);font-size:1.4rem;font-weight:300;margin-bottom:.4rem}
+.result-cta p{font-size:13px;color:rgba(255,255,255,.45);margin-bottom:1.2rem}
+.cta-row{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+.cta-primary{background:var(--orange);color:#fff;border:none;padding:11px 24px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s}
+.cta-primary:hover{background:#f08050}
+.cta-secondary{background:transparent;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.15);padding:11px 24px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.cta-secondary:hover{background:rgba(255,255,255,.06)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html" class="back">← Back</a>
+  <span class="topbar-title">Neighborhood Match Quiz</span>
+  <span class="topbar-num">03 / 12</span>
+</div>
+
+<div class="quiz-hero">
+  <div class="feat-tag">Feature 03 · Expat Page</div>
+  <h1>Find Your <em>Perfect</em><br>NYC Neighborhood</h1>
+  <p class="hero-sub">6 questions. 2 minutes. Your personalized neighborhood recommendation awaits.</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-top">
+    <span class="progress-label">Your Progress</span>
+    <span class="progress-step" id="stepLabel">Question 1 of 6</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:16.6%"></div></div>
+</div>
+
+<div class="quiz-wrap" id="quizWrap">
+  <!-- Questions rendered by JS -->
+</div>
+
+<div id="results"></div>
+
+<script>
+const QUESTIONS=[
+  {id:'children',text:"Do you have children, or plan to?",hint:"School proximity dramatically shapes the best neighborhood for French families.",options:[
+    {val:'yes-french',icon:'👶',label:"Yes — French education is essential",sub:"We need a French school nearby"},
+    {val:'yes-any',icon:'👧',label:"Yes — any great school works",sub:"Quality education, language flexible"},
+    {val:'no',icon:'🍷',label:"No children",sub:"Our lifestyle comes first"},
+    {val:'future',icon:'🔮',label:"Not yet, but planning ahead",sub:"Future-proofing our choice"}
+  ]},
+  {id:'budget',text:"What's your monthly housing budget?",hint:"NYC ranges from $2,400 (outer Brooklyn) to $15,000+ (prime Manhattan). Be honest!",options:[
+    {val:'low',icon:'💼',label:"€2,000 – €4,000/month",sub:"Looking for great value"},
+    {val:'mid',icon:'🏙️',label:"€4,000 – €7,000/month",sub:"Comfortable mid-range"},
+    {val:'high',icon:'✨',label:"€7,000 – €12,000/month",sub:"Premium properties"},
+    {val:'luxury',icon:'🏛️',label:"€12,000+/month",sub:"No budget constraints"}
+  ]},
+  {id:'vibe',text:"Which describes your ideal neighborhood?",hint:"New York has every European archetype — we'll match you.",options:[
+    {val:'paris',icon:'🥐',label:"Très Parisien — cobblestones, bistros, charm",sub:"I want to feel at home from day one"},
+    {val:'family',icon:'🌳',label:"Family village — green, quiet, community-driven",sub:"Parks, neighbors who know your name"},
+    {val:'energy',icon:'⚡',label:"Urban energy — always something happening",sub:"Galleries, restaurants, nightlife"},
+    {val:'waterfront',icon:'🌊',label:"Waterfront & views — dramatic NYC scenery",sub:"Bridges, rivers, skyline"}
+  ]},
+  {id:'commute',text:"Where will you primarily be working?",hint:"NYC's geography means the wrong neighborhood can add 45 min each way.",options:[
+    {val:'midtown',icon:'🏢',label:"Midtown Manhattan",sub:"Most office hubs, Rockefeller, 5th Ave"},
+    {val:'downtown',icon:'💰',label:"Downtown / Financial District",sub:"Wall St, Tribeca, Lower Manhattan"},
+    {val:'remote',icon:'💻',label:"Remote — I work from home",sub:"Commute isn't a factor"},
+    {val:'brooklyn',icon:'🍺',label:"Brooklyn / DUMBO",sub:"Tech, creative, media industry"}
+  ]},
+  {id:'french',text:"How important is a French community?",hint:"Some neighborhoods have thriving French expat scenes. Others are more integrated.",options:[
+    {val:'essential',icon:'🇫🇷',label:"Essential — I want French neighbors, events, spots",sub:"This is a dealbreaker for us"},
+    {val:'nice',icon:'🥖',label:"Nice to have — French amenities are a bonus",sub:"But not the deciding factor"},
+    {val:'mixed',icon:'🌍',label:"International community matters more",sub:"French + diverse international mix"},
+    {val:'integrated',icon:'🗽',label:"I want to fully integrate into NYC life",sub:"Adventure over comfort zone"}
+  ]},
+  {id:'size',text:"What property type are you looking for?",hint:"NYC's building stock is unlike anywhere in Europe — this shapes the neighborhood too.",options:[
+    {val:'apartment',icon:'🏠',label:"Classic NYC apartment",sub:"The authentic experience"},
+    {val:'brownstone',icon:'🧱',label:"Brooklyn brownstone or townhouse",sub:"Historic, spacious, private"},
+    {val:'penthouse',icon:'🌆',label:"Modern penthouse or high-rise condo",sub:"Views and amenities"},
+    {val:'open',icon:'🔍',label:"Open — show me what fits my budget",sub:"Let De Tilly surprise me"}
+  ]}
+];
+
+const NEIGHBORHOODS={
+  westvillage:{name:"West Village",borough:"Manhattan",img:"",scores:{children:{'yes-french':60,'yes-any':75,'no':95,'future':85},budget:{'low':40,'mid':75,'high':95,'luxury':90},vibe:{'paris':98,'family':80,'energy':82,'waterfront':60},commute:{'midtown':85,'downtown':75,'remote':100,'brooklyn':50},french:{'essential':78,'nice':90,'mixed':85,'integrated':80},size:{'apartment':90,'brownstone':50,'penthouse':65,'open':80}}},
+  ues:{name:"Upper East Side",borough:"Manhattan",img:"",scores:{children:{'yes-french':98,'yes-any':92,'no':70,'future':90},budget:{'low':35,'mid':70,'high':92,'luxury':88},vibe:{'paris':80,'family':95,'energy':70,'waterfront':65},commute:{'midtown':90,'downtown':55,'remote':100,'brooklyn':45},french:{'essential':92,'nice':88,'mixed':80,'integrated':70},size:{'apartment':90,'brownstone':45,'penthouse':80,'open':80}}},
+  carroll:{name:"Carroll Gardens",borough:"Brooklyn",img:"",scores:{children:{'yes-french':96,'yes-any':88,'no':70,'future':90},budget:{'low':78,'mid':92,'high':65,'luxury':50},vibe:{'paris':82,'family':98,'energy':65,'waterfront':60},commute:{'midtown':55,'downtown':80,'remote':100,'brooklyn':90},french:{'essential':90,'nice':85,'mixed':75,'integrated':72},size:{'apartment':75,'brownstone':98,'penthouse':40,'open':82}}},
+  tribeca:{name:"Tribeca",borough:"Manhattan",img:"",scores:{children:{'yes-french':70,'yes-any':78,'no':88,'future':75},budget:{'low':20,'mid':55,'high':88,'luxury':100},vibe:{'paris':78,'family':80,'energy':85,'waterfront':88},commute:{'midtown':80,'downtown':95,'remote':100,'brooklyn':55},french:{'essential':68,'nice':82,'mixed':85,'integrated':80},size:{'apartment':85,'brownstone':50,'penthouse':95,'open':80}}},
+  williamsburg:{name:"Williamsburg",borough:"Brooklyn",img:"",scores:{children:{'yes-french':60,'yes-any':72,'no':90,'future':80},budget:{'low':80,'mid':92,'high':72,'luxury':55},vibe:{'paris':72,'family':70,'energy':98,'waterfront':80},commute:{'midtown':65,'downtown':70,'remote':100,'brooklyn':95},french:{'essential':75,'nice':85,'mixed':92,'integrated':90},size:{'apartment':85,'brownstone':75,'penthouse':60,'open':82}}},
+  uws:{name:"Upper West Side",borough:"Manhattan",img:"",scores:{children:{'yes-french':80,'yes-any':92,'no':72,'future':88},budget:{'low':45,'mid':80,'high':88,'luxury':82},vibe:{'paris':75,'family':95,'energy':72,'waterfront':78},commute:{'midtown':88,'downtown':52,'remote':100,'brooklyn':48},french:{'essential':75,'nice':88,'mixed':82,'integrated':75},size:{'apartment':88,'brownstone':50,'penthouse':75,'open':80}}},
+  parkslope:{name:"Park Slope",borough:"Brooklyn",img:"",scores:{children:{'yes-french':82,'yes-any':95,'no':68,'future':88},budget:{'low':82,'mid':90,'high':68,'luxury':50},vibe:{'paris':70,'family':98,'energy':70,'waterfront':60},commute:{'midtown':55,'downtown':75,'remote':100,'brooklyn':88},french:{'essential':72,'nice':84,'mixed':80,'integrated':80},size:{'apartment':75,'brownstone':98,'penthouse':45,'open':80}}},
+  dumbo:{name:"Dumbo",borough:"Brooklyn",img:"",scores:{children:{'yes-french':65,'yes-any':80,'no':78,'future':75},budget:{'low':55,'mid':82,'high':85,'luxury':78},vibe:{'paris':75,'family':78,'energy':88,'waterfront':99},commute:{'midtown':62,'downtown':92,'remote':100,'brooklyn':92},french:{'essential':68,'nice':80,'mixed':88,'integrated':85},size:{'apartment':80,'brownstone':58,'penthouse':88,'open':78}}}
+};
+
+let answers={};
+let currentQ=0;
+
+function renderQuiz(){
+  const wrap=document.getElementById('quizWrap');
+  wrap.innerHTML='';
+  QUESTIONS.forEach((q,i)=>{
+    const d=document.createElement('div');
+    d.className='q-card'+(i===0?' active':'');
+    d.id='q-'+i;
+    d.innerHTML=`<div class="q-num">Question ${i+1} of ${QUESTIONS.length}</div>
+    <div class="q-text">${q.text}</div>
+    <div class="q-hint">${q.hint}</div>
+    <div class="options" id="opts-${i}">
+      ${q.options.map(o=>`
+      <div class="opt${answers[q.id]===o.val?' selected':''}" onclick="selectOpt('${q.id}',${i},'${o.val}',this)">
+        <div class="opt-icon">${o.icon}</div>
+        <div class="opt-text"><div class="opt-label">${o.label}</div><div class="opt-sub">${o.sub}</div></div>
+        <div class="opt-check">✓</div>
+      </div>`).join('')}
+    </div>
+    <div class="q-nav">
+      ${i>0?`<button class="q-btn q-btn-back" onclick="goPrev(${i})">← Back</button>`:''}
+      <button class="q-btn q-btn-next" id="next-${i}" onclick="goNext(${i})" ${!answers[q.id]?'disabled':''}>
+        ${i===QUESTIONS.length-1?'See My Results →':'Next Question →'}
+      </button>
+    </div>`;
+    wrap.appendChild(d);
+  });
+}
+
+function selectOpt(qid,qIdx,val,el){
+  answers[qid]=val;
+  document.querySelectorAll(`#opts-${qIdx} .opt`).forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('next-'+qIdx).disabled=false;
+}
+
+function goNext(i){
+  if(i===QUESTIONS.length-1){showResults();return;}
+  document.getElementById('q-'+i).classList.remove('active');
+  document.getElementById('q-'+(i+1)).classList.add('active');
+  currentQ=i+1;
+  updateProgress();
+}
+
+function goPrev(i){
+  document.getElementById('q-'+i).classList.remove('active');
+  document.getElementById('q-'+(i-1)).classList.add('active');
+  currentQ=i-1;
+  updateProgress();
+}
+
+function updateProgress(){
+  const pct=((currentQ+1)/QUESTIONS.length)*100;
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('stepLabel').textContent=`Question ${currentQ+1} of ${QUESTIONS.length}`;
+}
+
+function showResults(){
+  document.getElementById('quizWrap').style.display='none';
+  document.querySelector('.progress-wrap').style.display='none';
+
+  const scores={};
+  Object.entries(NEIGHBORHOODS).forEach(([id,n])=>{
+    let total=0;let count=0;
+    QUESTIONS.forEach(q=>{
+      const ans=answers[q.id];
+      if(ans&&n.scores[q.id]&&n.scores[q.id][ans]!==undefined){
+        total+=n.scores[q.id][ans];count++;
+      }
+    });
+    scores[id]=count>0?Math.round(total/count):50;
+  });
+
+  const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,3);
+
+  const REASONS={
+    westvillage:"The most Parisian neighborhood in NYC — cobblestone streets, wine bars, intimate bistros. The French community here is vibrant and growing.",
+    ues:"Home to the Lycée Français de New York. The highest concentration of French families in Manhattan. Classic, elegant, and extremely family-oriented.",
+    carroll:"Carroll School's free French bilingual program makes this the #1 neighborhood for French families with young children. The community is extraordinary.",
+    tribeca:"Ultra-luxury loft living in the most prestigious downtown neighborhood. Ideal for those prioritizing space, prestige, and waterfront access.",
+    williamsburg:"Brooklyn's creative heart — young, vibrant French professional community. Incredible food scene and outstanding value vs Manhattan.",
+    uws:"Riverside Park, Central Park access, and bilingual school programs. The family neighborhood that offers both space and culture.",
+    parkslope:"Brooklyn's family paradise. PS 321 consistently ranks as one of NYC's best public schools. Brownstone living at its finest.",
+    dumbo:"Under the Brooklyn Bridge with Manhattan skyline views. The most dramatic setting in NYC for those who want waterfront design-forward living."
+  };
+
+  const WATCHOUTS={
+    westvillage:"Some co-op buildings have strict approval boards. The neighborhood's charm means limited inventory — move fast.",
+    ues:"Premium pricing. French school proximity adds 15–20% to apartment costs within 10 blocks of Lycée Français.",
+    carroll:"Public school zone boundaries change. We always verify your exact address qualifies before signing a lease.",
+    tribeca:"Most expensive neighborhood in NYC. Very limited family-sized inventory. Building age varies significantly.",
+    williamsburg:"Gentrification has driven prices up sharply. Verify subway access — not all parts are equally well-served.",
+    uws:"Can feel far from Downtown. Some streets are quieter than French expats expect from NYC.",
+    parkslope:"Midtown commute is 40+ minutes. Better if you work remotely or in Brooklyn.",
+    dumbo:"Limited neighborhood amenities compared to other areas. Excellent for young professionals, less ideal for large families."
+  };
+
+  const res=document.getElementById('results');
+  res.style.display='block';
+  res.innerHTML=`
+  <div class="result-header">
+    <h2>Your Perfect NYC Neighborhoods</h2>
+    <p>Based on your answers, here are your top matches ranked by compatibility.</p>
+  </div>
+  <div class="result-cards">
+    ${ranked.map(([id,score],i)=>{
+      const n=NEIGHBORHOODS[id];
+      return `<div class="result-card${i===0?' top':''}">
+        <div class="rc-header">
+          <div class="rc-rank rank-${i+1}">${i+1}</div>
+          <div class="rc-info">
+            <div class="rc-name">${n.name}</div>
+            <div class="rc-match">${n.borough} · ${score}% match</div>
+          </div>
+          <div class="rc-score-bar"><div class="rc-score-fill" style="width:${score}%"></div></div>
+          <div class="rc-score-num">${score}%</div>
+        </div>
+        <div class="rc-body">
+          <div class="rc-reason"><div class="rc-reason-title">Why it works for you</div><div class="rc-reason-text">${REASONS[id]||''}</div></div>
+          <div class="rc-reason"><div class="rc-reason-title">Watch out for</div><div class="rc-reason-text rc-watch">${WATCHOUTS[id]||''}</div></div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="result-cta">
+    <h3>Ready to explore these neighborhoods?</h3>
+    <p>Our bilingual team knows every building, every street, and every secret in these neighborhoods. Let's find your home.</p>
+    <div class="cta-row">
+      <button class="cta-primary" onclick="alert('In the live site, this opens the contact form pre-filled with your matched neighborhoods.')">Talk to Our Team →</button>
+      <button class="cta-secondary" onclick="location.reload()">Retake Quiz</button>
+    </div>
+  </div>`;
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
